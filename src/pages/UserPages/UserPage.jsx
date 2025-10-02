@@ -13,6 +13,8 @@ const UserPage = () => {
     deadline: "",
     progress: 0,
   });
+  const [filterStatus, setFilterStatus] = useState("all"); // all | completed | incomplete
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     // ✅ Fetch logged-in user from localStorage
@@ -65,6 +67,18 @@ const UserPage = () => {
     setTasks(updatedTasks);
     localStorage.setItem("tasks", JSON.stringify(updatedTasks));
   };
+
+  const filteredTasks = tasks.filter((task) => {
+    const isCompleted = task.progress >= 100;
+    const statusMatch =
+      filterStatus === "all" ||
+      (filterStatus === "completed" && isCompleted) ||
+      (filterStatus === "incomplete" && !isCompleted);
+    const searchMatch = task.title
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase().trim());
+    return statusMatch && searchMatch;
+  });
 
   // Function to get priority color
   const getPriorityColor = (priority) => {
@@ -149,12 +163,50 @@ const UserPage = () => {
           </form>
         </div>
 
+        {/* Filters */}
+        <div className="bg-white shadow-md rounded-lg p-4 w-full mb-8 border border-gray-200 space-y-4">
+          <h2 className="text-xl font-semibold text-gray-800">Filters</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Search by Title</label>
+              <input
+                type="text"
+                placeholder="Search..."
+                className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Completion Status</label>
+              <select
+                className="w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value)}
+              >
+                <option value="all">All Tasks ({tasks.length})</option>
+                <option value="completed">Completed ({tasks.filter(t => t.progress >= 100).length})</option>
+                <option value="incomplete">Incomplete ({tasks.filter(t => t.progress < 100).length})</option>
+              </select>
+            </div>
+          </div>
+          {(filterStatus !== "all" || searchTerm.trim()) && (
+            <button
+              type="button"
+              onClick={() => { setFilterStatus("all"); setSearchTerm(""); }}
+              className="text-sm text-blue-600 hover:underline mt-2"
+            >
+              Reset Filters
+            </button>
+          )}
+        </div>
+
         {/* Task List */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {tasks.length === 0 ? (
+          {filteredTasks.length === 0 ? (
             <p className="text-gray-600">No tasks created yet. Start by adding a task!</p>
           ) : (
-            tasks.map((task) => (
+            filteredTasks.map((task) => (
               <div key={task.id} className="bg-white shadow-md p-4 rounded-md border-l-4 border-blue-400">
                 <h3 className="text-lg font-semibold">{task.title}</h3>
                 <p className="text-gray-600">{task.description}</p>
@@ -182,7 +234,7 @@ const UserPage = () => {
                     onChange={(e) => updateProgress(task.id, e.target.value)}
                     className="w-full mt-2 accent-blue-600"
                   />
-                  <span className="text-sm font-medium text-gray-700">{task.progress}% Completed</span>
+                  <span className="text-sm font-medium text-gray-700">{task.progress}% Completed {task.progress >= 100 && <span className="text-green-600 font-semibold ml-1">(Done)</span>}</span>
                 </div>
 
                 {/* Delete Button */}
