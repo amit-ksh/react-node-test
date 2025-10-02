@@ -222,13 +222,13 @@ const UserLogPage = () => {
       setDeleteConfirm(logId);
       return;
     }
-    
     // User confirmed deletion
-    const updatedLogs = logs.filter(log => log.id !== logId);
+    const updatedLogs = [...logs.filter(log => log.id !== logId)];
     
+    console.log(updatedLogs, logId)
     // Update state
     setLogs(updatedLogs);
-    setFilteredLogs(filteredLogs.filter(log => log.id !== logId));
+    setFilteredLogs(updatedLogs);
     
     // Update localStorage
     localStorage.setItem('userLogs', JSON.stringify(updatedLogs));

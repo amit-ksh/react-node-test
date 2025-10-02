@@ -93,6 +93,7 @@ const Login = () => {
         
         // Create log entry for admin tracking
         const logData = {
+          id: crypto.randomUUID(),
           userId: user.userId,
           username: email,
           role: user.role,
